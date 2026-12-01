@@ -105,7 +105,7 @@ public class TalentManagement extends JPanel
         {
             sql.append(" AND talent_agency LIKE ?");
         }
-        sql.append(" ORDER BY last_name, first_name");
+        sql.append(" ORDER BY talent_id");
         loadTalentRecords(sql.toString(), agency.isEmpty() ? null : "%" + agency + "%");
     }
 
@@ -114,7 +114,7 @@ public class TalentManagement extends JPanel
         loadTalentRecords(
                 "SELECT talent_id, last_name, first_name, gender, birth_date, " +
                 "contact_number, talent_agency, available FROM talent " +
-                "ORDER BY last_name, first_name", null);
+                "ORDER BY talent_id", null);
     }
 
     private void loadTalentRecords(String sql, String agencyFilter) 

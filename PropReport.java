@@ -1,6 +1,5 @@
 package reeltunes;
 
-import com.reeltunes.db.DBConnection;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -53,6 +52,8 @@ public class PropReport extends JPanel
         JButton generateButton = new JButton("Generate Report");
         controls.add(new JLabel("Year:"));
         controls.add(yearBox);
+        controls.add(new JLabel("Month:"));
+        controls.add(monthBox);
         controls.add(generateButton);
 
         add(controls, BorderLayout.NORTH);
@@ -69,10 +70,11 @@ public class PropReport extends JPanel
     private void generateReport() 
     {
         Integer selectedYear = (Integer) yearBox.getSelectedItem();
-        if (selectedYear == null) return;
+        int selectedMonth = monthBox.getSelectedIndex() + 1;
+        if (selectedYear == null || selectedMonth < 1 || selectedMonth > 12) return;
 
-        LocalDate yearStart = LocalDate.of(selectedYear, 1, 1);
-        LocalDate nextYearStart = yearStart.plusYears(1);
+        LocalDate monthStart = LocalDate.of(selectedYear, selectedMonth, 1);
+        LocalDate nextMonthStart = monthStart.plusMonths(1);
 
         String sql = "SELECT pr.category, " +
                 "COALESCE(SUM(pu.quantity_used), 0) AS total_quantity, " +
@@ -90,8 +92,8 @@ public class PropReport extends JPanel
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) 
         {
-            statement.setDate(1, Date.valueOf(yearStart));
-            statement.setDate(2, Date.valueOf(nextYearStart));
+            statement.setDate(1, Date.valueOf(monthStart));
+            statement.setDate(2, Date.valueOf(nextMonthStart));
 
             try (ResultSet result = statement.executeQuery()) 
             {
@@ -113,7 +115,7 @@ public class PropReport extends JPanel
 
             if (reportModel.getRowCount() == 0) 
             {
-                JOptionPane.showMessageDialog(this, "No prop usage found for the selected year.",
+                JOptionPane.showMessageDialog(this, "No prop usage found for the selected time period.",
                         "Prop Usage Report", JOptionPane.INFORMATION_MESSAGE);
             }
         } catch (SQLException exception) 
