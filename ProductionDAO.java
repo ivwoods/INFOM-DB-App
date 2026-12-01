@@ -199,14 +199,18 @@ public class ProductionDAO {
     /**
      * Production Schedule Report: total shooting days, scenes scheduled and
      * scenes completed per production for a given year and month.
-     * Each row: {code, title, shooting days, scenes scheduled, scenes completed}
+     * Scenes scheduled = every scene planned for that month (any status);
+     * scenes remaining = scenes still marked 'scheduled' (not shot yet).
+     * Only productions with shoots in that month are listed.
+     * Each row: {code, title, shooting days, scenes scheduled, scenes completed, scenes remaining}
      */
     public List<Object[]> scheduleReport(int year, int month) throws SQLException {
         String sql =
             "SELECT p.production_code, p.movie_title, "
           + "       COUNT(DISTINCT CASE WHEN s.status <> 'cancelled' THEN s.shoot_date END) AS shooting_days, "
           + "       COUNT(s.schedule_id) AS scenes_scheduled, "
-          + "       SUM(CASE WHEN s.status = 'completed' THEN 1 ELSE 0 END) AS scenes_completed "
+          + "       SUM(CASE WHEN s.status = 'completed' THEN 1 ELSE 0 END) AS scenes_completed, "
+          + "       SUM(CASE WHEN s.status = 'scheduled' THEN 1 ELSE 0 END) AS scenes_remaining "
           + "FROM production p "
           + "JOIN shooting_schedule s ON s.production_code = p.production_code "
           + "WHERE YEAR(s.shoot_date) = ? AND MONTH(s.shoot_date) = ? "
@@ -224,7 +228,8 @@ public class ProductionDAO {
                     rs.getString("movie_title"),
                     rs.getInt("shooting_days"),
                     rs.getInt("scenes_scheduled"),
-                    rs.getInt("scenes_completed")
+                    rs.getInt("scenes_completed"),
+                    rs.getInt("scenes_remaining")
                 });
             }
         }
